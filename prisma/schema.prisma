@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Users whitelisted by the admin. Only these phone + name combos can log in
+// on the public site. Changes persist forever until the admin edits them.
+model WhitelistedUser {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+}
+
+// A lottery draw slot (e.g. "Dear Morning" at 1:00 PM). The admin controls the
+// series + winning number for each draw, and these values are shown on the
+// rotating display on the home page.
+model LotteryDraw {
+  id          String   @id @default(cuid())
+  name        String   // e.g. "Dear Morning"
+  time        String   // e.g. "1:00 PM"
+  series      String   // e.g. "85R"
+  number      String   // e.g. "45678" (5 digits)
+  drawDate    String   // e.g. "2024-01-15"
+  status      String   @default("Result Declared") // "Result Declared" | "Draw Pending"
+  prize       String   @default("Dear 1 Crore") // prize label
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bookings Booking[]
+}
+
+// Records every successful user login / "booking" so the admin can see who
+// booked what draw.
+model Booking {
+  id        String   @id @default(cuid())
+  phone     String
+  name      String
+  drawId    String?
+  draw      LotteryDraw? @relation(fields: [drawId], references: [id], onDelete: SetNull)
+  user      WhitelistedUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    String?
+  createdAt DateTime @default(now())
+}
