@@ -81,6 +81,8 @@ interface RotatingDisplayProps {
   drawDate: string
   prize: string
   status: string
+  /** Changing this value forces the reels to re-spin even if the number is unchanged. */
+  spinNonce?: number
 }
 
 export function RotatingDisplay({
@@ -91,11 +93,14 @@ export function RotatingDisplay({
   drawDate,
   prize,
   status,
+  spinNonce = 0,
 }: RotatingDisplayProps) {
   const seriesChars = (series || '').split('')
   const numberChars = (number || '').split('')
 
-  const spinKey = `${series}-${number}-${drawName}`
+  // spinKey changes whenever the result changes OR when the parent bumps
+  // spinNonce (the "Spin Again" button), so the reels re-spin.
+  const spinKey = `${series}-${number}-${drawName}-${spinNonce}`
 
   const bulbCount = 16
   const bulbs = Array.from({ length: bulbCount })
