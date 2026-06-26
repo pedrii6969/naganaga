@@ -1,15 +1,10 @@
-import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
-import { ADMIN_COOKIE_NAME, verifyToken, type AdminSession } from '@/lib/auth'
+import { NextRequest, NextResponse } from 'next/server'
+import { getAdminSession } from '@/lib/session'
 
-export async function GET() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value
-  const session = verifyToken<AdminSession>(token)
-
-  if (!session || session.type !== 'admin' || session.role !== 'admin') {
+export async function GET(req: NextRequest) {
+  const session = await getAdminSession(req)
+  if (!session) {
     return NextResponse.json({ loggedIn: false })
   }
-
   return NextResponse.json({ loggedIn: true, username: session.username })
 }

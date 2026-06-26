@@ -9,7 +9,8 @@ import {
 
 // User login: phone + name. Only phone+name combos that the admin has
 // whitelisted are allowed to log in. On success a booking record is created
-// (the "your booking is confirmed" ticket) and a signed session cookie is set.
+// (the "your booking is confirmed" ticket) and a signed session token is set
+// (both as an httpOnly cookie and returned in the body for header-based auth).
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}))
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       ok: true,
+      token,
       user: { phone: normalisedPhone, name: whitelisted.name },
       booking: {
         id: booking.id,

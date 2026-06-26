@@ -1,17 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import { db } from '@/lib/db'
-import {
-  ADMIN_COOKIE_NAME,
-  verifyToken,
-  type AdminSession,
-} from '@/lib/auth'
+import { getAdminSession } from '@/lib/session'
 
-async function requireAdmin() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value
-  const session = verifyToken<AdminSession>(token)
-  return session && session.type === 'admin' && session.role === 'admin'
+async function requireAdmin(req: NextRequest) {
+  const session = await getAdminSession(req)
+  return !!session
 }
 
 // Update an existing draw (e.g. change the winning number / series / status).
@@ -19,7 +12,7 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  if (!(await requireAdmin())) {
+  if (!(await requireAdmin(req))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const { id } = await params
@@ -43,10 +36,10 @@ export async function PATCH(
 
 // Delete a draw slot entirely.
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  if (!(await requireAdmin())) {
+  if (!(await requireAdmin(req))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const { id } = await params

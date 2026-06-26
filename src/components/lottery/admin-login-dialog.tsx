@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useToast } from '@/hooks/use-toast'
+import { adminToken } from '@/lib/client-auth'
 
 interface AdminLoginDialogProps {
   open: boolean
@@ -48,6 +49,12 @@ export function AdminLoginDialog({
         })
         setLoading(false)
         return
+      }
+      // Persist the admin token so it can be sent on every admin API call via
+      // the x-admin-token header (works inside the cross-origin preview iframe
+      // where cookies alone are not sent).
+      if (data.token) {
+        adminToken.set(data.token)
       }
       toast({
         title: 'Welcome, Admin',

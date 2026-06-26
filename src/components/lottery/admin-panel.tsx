@@ -27,6 +27,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
+import { authFetch, adminToken } from '@/lib/client-auth'
 
 interface WhitelistUser {
   id: string
@@ -97,7 +98,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
   const loadWhitelist = useCallback(async () => {
     setWlLoading(true)
     try {
-      const res = await fetch('/api/admin/whitelist')
+      const res = await authFetch('/api/admin/whitelist')
       const data = await res.json()
       setWlUsers(data.users ?? [])
     } catch {
@@ -113,7 +114,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
   const loadDraws = useCallback(async () => {
     setDrawsLoading(true)
     try {
-      const res = await fetch('/api/admin/draws')
+      const res = await authFetch('/api/admin/draws')
       const data = await res.json()
       const list: Draw[] = data.draws ?? []
       setDraws(list)
@@ -130,7 +131,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
   const loadBookings = useCallback(async () => {
     setBookingsLoading(true)
     try {
-      const res = await fetch('/api/admin/bookings')
+      const res = await authFetch('/api/admin/bookings')
       const data = await res.json()
       setBookings(data.bookings ?? [])
     } catch {
@@ -161,7 +162,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
     }
     setAdding(true)
     try {
-      const res = await fetch('/api/admin/whitelist', {
+      const res = await authFetch('/api/admin/whitelist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone: newPhone, name: newName }),
@@ -190,7 +191,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
 
   async function handleDeleteUser(id: string, name: string) {
     try {
-      const res = await fetch(`/api/admin/whitelist/${id}`, {
+      const res = await authFetch(`/api/admin/whitelist/${id}`, {
         method: 'DELETE',
       })
       if (!res.ok) {
@@ -216,7 +217,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
     if (!draft) return
     setSavingId(id)
     try {
-      const res = await fetch(`/api/admin/draws/${id}`, {
+      const res = await authFetch(`/api/admin/draws/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -267,7 +268,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
     }
     setCreatingDraw(true)
     try {
-      const res = await fetch('/api/admin/draws', {
+      const res = await authFetch('/api/admin/draws', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -306,7 +307,7 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
   async function handleDeleteDraw(id: string, name: string) {
     if (!confirm(`Delete the draw "${name}"? This cannot be undone.`)) return
     try {
-      const res = await fetch(`/api/admin/draws/${id}`, { method: 'DELETE' })
+      const res = await authFetch(`/api/admin/draws/${id}`, { method: 'DELETE' })
       if (!res.ok) {
         toast({ title: 'Delete failed', variant: 'destructive' })
         return
@@ -319,7 +320,8 @@ export function AdminPanel({ onLogout }: AdminPanelProps) {
   }
 
   async function handleAdminLogout() {
-    await fetch('/api/admin/logout', { method: 'POST' })
+    await authFetch('/api/admin/logout', { method: 'POST' })
+    adminToken.clear()
     onLogout()
   }
 

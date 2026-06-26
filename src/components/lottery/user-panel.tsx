@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
+import { authFetch, userToken } from '@/lib/client-auth'
 
 interface Draw {
   id: string
@@ -86,8 +87,13 @@ export function UserPanel({
         setLoading(false)
         return
       }
+      // Persist the user token so subsequent session fetches work inside the
+      // cross-origin preview iframe (cookies alone are not sent there).
+      if (data.token) {
+        userToken.set(data.token)
+      }
       // fetch full session (with booking details)
-      const sres = await fetch('/api/user/session')
+      const sres = await authFetch('/api/user/session')
       const sdata = await sres.json()
       onLoggedIn({
         phone: sdata.user.phone,
@@ -115,6 +121,7 @@ export function UserPanel({
     setLoggingOut(true)
     try {
       await fetch('/api/user/logout', { method: 'POST' })
+      userToken.clear()
       onLoggedOut()
       toast({ title: 'Logged out', description: 'See you at the next draw.' })
     } finally {

@@ -1,22 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import { db } from '@/lib/db'
-import {
-  ADMIN_COOKIE_NAME,
-  verifyToken,
-  type AdminSession,
-} from '@/lib/auth'
+import { getAdminSession } from '@/lib/session'
 
-async function requireAdmin() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value
-  const session = verifyToken<AdminSession>(token)
-  return session && session.type === 'admin' && session.role === 'admin'
+async function requireAdmin(req: NextRequest) {
+  const session = await getAdminSession(req)
+  return !!session
 }
 
 // List all whitelisted users (phone + name) that are allowed to log in.
-export async function GET() {
-  if (!(await requireAdmin())) {
+export async function GET(req: NextRequest) {
+  if (!(await requireAdmin(req))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const users = await db.whitelistedUser.findMany({
@@ -28,7 +21,7 @@ export async function GET() {
 
 // Add a phone + name combo to the login whitelist.
 export async function POST(req: NextRequest) {
-  if (!(await requireAdmin())) {
+  if (!(await requireAdmin(req))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const body = await req.json().catch(() => ({}))

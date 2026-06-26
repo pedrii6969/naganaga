@@ -1,22 +1,11 @@
-import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
+import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import {
-  ADMIN_COOKIE_NAME,
-  verifyToken,
-  type AdminSession,
-} from '@/lib/auth'
-
-async function requireAdmin() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value
-  const session = verifyToken<AdminSession>(token)
-  return session && session.type === 'admin' && session.role === 'admin'
-}
+import { getAdminSession } from '@/lib/session'
 
 // List all bookings (user logins) so the admin can see who booked which draw.
-export async function GET() {
-  if (!(await requireAdmin())) {
+export async function GET(req: NextRequest) {
+  const session = await getAdminSession(req)
+  if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const bookings = await db.booking.findMany({

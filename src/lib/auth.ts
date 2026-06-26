@@ -1,4 +1,16 @@
 import crypto from 'crypto'
+import {
+  ADMIN_COOKIE_NAME,
+  USER_COOKIE_NAME,
+} from './auth-constants'
+
+// Re-export the shared constants so existing imports keep working.
+export {
+  ADMIN_COOKIE_NAME,
+  USER_COOKIE_NAME,
+  ADMIN_TOKEN_HEADER,
+  USER_TOKEN_HEADER,
+} from './auth-constants'
 
 // Hardcoded admin credentials (as specified by the operator).
 export const ADMIN_USERNAME = 'pritambuddy6969'
@@ -10,8 +22,8 @@ export const ADMIN_PASSWORD = 'pritam69lover'
 const SESSION_SECRET =
   process.env.SESSION_SECRET || 'nagaland-lottery-stable-session-secret-2024'
 
-const USER_COOKIE = 'nsl_user_session'
-const ADMIN_COOKIE = 'nsl_admin_session'
+const USER_COOKIE = USER_COOKIE_NAME
+const ADMIN_COOKIE = ADMIN_COOKIE_NAME
 
 function sign(payload: string): string {
   const sig = crypto
@@ -61,9 +73,6 @@ export interface AdminSession {
   username: string
   role: 'admin'
 }
-
-export const USER_COOKIE_NAME = USER_COOKIE
-export const ADMIN_COOKIE_NAME = ADMIN_COOKIE
 
 export function createUserToken(session: UserSession): string {
   return signToken({ ...session, type: 'user' })

@@ -1,22 +1,14 @@
-import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
+import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import {
-  USER_COOKIE_NAME,
-  verifyToken,
-  type UserSession,
-} from '@/lib/auth'
+import { getUserSession } from '@/lib/session'
 
 // Returns the current user session + the matching booking/draw details so the
 // home page can show the "booking confirmed" panel with the user's name and
 // phone.
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const cookieStore = await cookies()
-    const token = cookieStore.get(USER_COOKIE_NAME)?.value
-    const session = verifyToken<UserSession>(token)
-
-    if (!session || session.type !== 'user') {
+    const session = await getUserSession(req)
+    if (!session) {
       return NextResponse.json({ loggedIn: false })
     }
 

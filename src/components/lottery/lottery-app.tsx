@@ -9,6 +9,7 @@ import { UserPanel } from './user-panel'
 import { AdminLoginDialog } from './admin-login-dialog'
 import { AdminPanel } from './admin-panel'
 import { cn } from '@/lib/utils'
+import { authFetch, adminToken } from '@/lib/client-auth'
 
 interface Draw {
   id: string
@@ -63,7 +64,7 @@ export function LotteryApp() {
 
   const loadUserSession = useCallback(async () => {
     try {
-      const res = await fetch('/api/user/session')
+      const res = await authFetch('/api/user/session')
       const data = await res.json()
       if (data.loggedIn) {
         setUserSession({
@@ -81,9 +82,14 @@ export function LotteryApp() {
 
   const checkAdmin = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/session')
+      const res = await authFetch('/api/admin/session')
       const data = await res.json()
       setAdminLoggedIn(!!data.loggedIn)
+      // If there's no admin token locally, we can't be logged in for API calls
+      // even if a cookie exists (cookie won't be sent in cross-origin preview).
+      if (!data.loggedIn) {
+        adminToken.clear()
+      }
     } catch {
       setAdminLoggedIn(false)
     }
