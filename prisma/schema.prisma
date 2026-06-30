@@ -1,12 +1,18 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// This is the PRIMARY Prisma schema file.
+// Provider: postgresql — configured for Neon (serverless Postgres) which is the
+// primary database for production (Vercel). `prisma generate` and `prisma db push`
+// use this schema by default.
+//
+// For local sandbox/dev without a Postgres connection, a SQLite fallback schema
+// lives at `prisma/schema.dev.prisma` with identical models. The db client
+// (src/lib/db.ts) picks the right one at runtime based on DATABASE_URL.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -26,18 +32,18 @@ model WhitelistedUser {
 // series + winning number for each draw, and these values are shown on the
 // rotating display on the home page.
 model LotteryDraw {
-  id          String   @id @default(cuid())
-  name        String   // e.g. "Dear Morning"
-  time        String   // e.g. "1:00 PM"
-  series      String   // e.g. "85R"
-  number      String   // e.g. "45678" (5 digits)
-  drawDate    String   // e.g. "2024-01-15"
-  status      String   @default("Result Declared") // "Result Declared" | "Draw Pending"
-  prize       String   @default("Dear 1 Crore") // prize label
-  order       Int      @default(0)
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  name      String   // e.g. "Dear Morning"
+  time      String   // e.g. "1:00 PM"
+  series    String   // e.g. "85R"
+  number    String   // e.g. "45678" (5 digits)
+  drawDate  String   // e.g. "2024-01-15"
+  status    String   @default("Result Declared") // "Result Declared" | "Draw Pending"
+  prize     String   @default("Dear 1 Crore") // prize label
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   bookings Booking[]
 }

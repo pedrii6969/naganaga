@@ -46,10 +46,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Pick a draw: either the requested one, or the first active draw.
-    let draw = null
-    if (drawId) {
-      draw = await db.lotteryDraw.findUnique({ where: { id: drawId } })
-    }
+    let draw = await (drawId
+      ? db.lotteryDraw.findUnique({ where: { id: drawId } })
+      : Promise.resolve(null))
     if (!draw) {
       draw = await db.lotteryDraw.findFirst({
         where: { active: true },

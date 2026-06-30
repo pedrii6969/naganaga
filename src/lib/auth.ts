@@ -67,11 +67,13 @@ export interface UserSession {
   phone: string
   name: string
   bookingId: string
+  type?: 'user'
 }
 
 export interface AdminSession {
   username: string
   role: 'admin'
+  type?: 'admin'
 }
 
 export function createUserToken(session: UserSession): string {

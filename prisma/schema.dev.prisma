@@ -1,0 +1,54 @@
+// ─── LOCAL DEV / SANDBOX FALLBACK SCHEMA ───────────────────────────────
+// Provider: sqlite — used ONLY for local sandbox dev where no Postgres is
+// available. The PRIMARY schema is `prisma/schema.prisma` (postgresql / Neon).
+//
+// ⚠️  KEEP THE MODELS BELOW IN SYNC WITH prisma/schema.prisma.
+//    The only differences are the `provider` and the `output` path below.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/dev-client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model WhitelistedUser {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+}
+
+model LotteryDraw {
+  id        String   @id @default(cuid())
+  name      String
+  time      String
+  series    String
+  number    String
+  drawDate  String
+  status    String   @default("Result Declared")
+  prize     String   @default("Dear 1 Crore")
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  phone     String
+  name      String
+  drawId    String?
+  draw      LotteryDraw? @relation(fields: [drawId], references: [id], onDelete: SetNull)
+  user      WhitelistedUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    String?
+  createdAt DateTime @default(now())
+}

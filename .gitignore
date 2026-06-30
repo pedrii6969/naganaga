@@ -53,6 +53,9 @@ server.log
 # Skills directory
 /skills/
 
-# local SQLite database (not deployable to Vercel — use Turso/libSQL instead)
+# local SQLite database (sandbox dev fallback; Neon Postgres is the primary DB)
 /db/*.db
 /db/*.db-journal
+
+# generated dev-only Prisma client (sqlite fallback) — regenerated on install
+/src/generated/
